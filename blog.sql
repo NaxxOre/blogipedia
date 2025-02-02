@@ -62,7 +62,6 @@ CREATE TABLE `posts` (
   `author_id` int(11) UNSIGNED NOT NULL,
   `is_featured` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
 --
 -- Dumping data for table `posts`
 --
@@ -96,6 +95,46 @@ CREATE TABLE `users` (
   `is_admin` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+
+CREATE TABLE `business_post` (
+  `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(255) NOT NULL,
+  `company_name` VARCHAR(255) NOT NULL,
+  `body` TEXT NOT NULL,
+  `thumbnail` VARCHAR(255) NOT NULL,
+  `form_id` INT(11) UNSIGNED DEFAULT NULL,
+  `date_time` TIMESTAMP NOT NULL DEFAULT current_timestamp(),
+  `author_id` INT(11) UNSIGNED NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `form` (
+  `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(255) NOT NULL,
+  `fields` TEXT NOT NULL, -- JSON data for form fields
+  `author_id` INT(11) UNSIGNED NOT NULL,
+  `date_time` TIMESTAMP NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `sell_posts` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `item_name` VARCHAR(255) NOT NULL,
+  `price` DECIMAL(10, 2) NOT NULL,
+  `description` TEXT NOT NULL,
+  `thumbnail` VARCHAR(255) NOT NULL,
+  `in_stock` INT NOT NULL,
+  `author_id` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE `notifications` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `message` TEXT NOT NULL,
+  `is_read` TINYINT DEFAULT 0,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Dumping data for table `users`
 --
@@ -109,6 +148,7 @@ INSERT INTO `users` (`id`, `firstname`, `lastname`, `username`, `email`, `passwo
 (10, 'Jane', 'Supper', 'notjane', 'not@jane.com', '$2y$10$pmLtiVTcC38W5ai07O2K6uRucCU59TE9JpUmIQuNloGhqJqzACeJC', '1678236024avatar4.jpg', 0),
 (11, 'Ant', 'Ketchup', 'antketchup@123', 'antketchup@gmail.com', '$2y$10$.g/vZiXYIeq5WZx1Z4OAKO8IlqUSTAkP2rvFsdYyFLHyYeE7biboG', '1678237029avatar8.jpg', 0),
 (12, 'James', 'Moriarty', 'jamesmoriarty@123', 'jamesmoriarty@gmail.com', '$2y$10$PrVXNnS1uODK13PtYY7uUeNK3MRbh37xitF8dzfXB.Gax7cdEi8WG', '1678249230avatar13.jpg', 0);
+
 
 --
 -- Indexes for dumped tables
@@ -171,3 +211,30 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+
+-- Ensure sell_posts table exists
+CREATE TABLE IF NOT EXISTS `sell_posts` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `item_name` VARCHAR(255) NOT NULL,
+    `price` DECIMAL(10,2) NOT NULL,
+    `description` TEXT NOT NULL,
+    `in_stock` INT NOT NULL,
+    `thumbnail` VARCHAR(255) NOT NULL,
+    `user_id` INT NOT NULL,
+    `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE CASCADE
+);
+
+-- Add status column to sell_posts if it doesn’t exist
+ALTER TABLE `sell_posts` ADD COLUMN IF NOT EXISTS `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending';
+
+-- Insert test data into sell_posts
+INSERT INTO `sell_posts` (`item_name`, `price`, `description`, `in_stock`, `thumbnail`, `user_id`, `status`)
+VALUES 
+('Gaming Laptop', 1200.00, 'High-performance gaming laptop with RTX 3070', 5, 'laptop.jpg', 1, 'pending'),
+('Smartphone', 600.00, 'Brand new 5G smartphone with AMOLED display', 10, 'phone.jpg', 2, 'approved'),
+('Bicycle', 200.00, 'Mountain bike, almost new condition', 3, 'bike.jpg', 3, 'rejected');
+
+COMMIT;
